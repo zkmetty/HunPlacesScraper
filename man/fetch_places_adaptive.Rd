@@ -2,64 +2,41 @@
 % Please edit documentation in R/fetch_places_adaptive.R
 \name{fetch_places_adaptive}
 \alias{fetch_places_adaptive}
-\title{Adaptive Google Places API Scraper using Hexagonal Binning}
+\title{Adaptive Google Places API Scraper (Multi-keyword & Vector Support)}
 \usage{
 fetch_places_adaptive(
   start_shape,
   type = NULL,
   keyword = NULL,
-  name_query = NULL,
   api_key,
   radii_steps = c(50000, 25000, 10000, 5000, 1000),
   output_dir = "data_output"
 )
 }
 \arguments{
-\item{start_shape}{sf object for the area of interest.}
+\item{start_shape}{An \code{sf} object (polygon) defining the area of interest (e.g., country border).}
 
-\item{type}{Character vector. Google Places type(s) (e.g. "gas_station").}
+\item{type}{A character vector of Google Places types (e.g., \code{c("bar", "restaurant")}).
+The function will iterate through each type.}
 
-\item{keyword}{Character vector. Keyword(s) to search for.}
+\item{keyword}{A character vector of keywords (e.g., \code{c("Tesco", "Lidl")}).
+The function will iterate through each keyword.}
 
-\item{name_query}{Character vector. Alias for keyword.}
+\item{api_key}{A character string containing your valid Google Maps API Key.}
 
-\item{api_key}{String. Google Maps API Key.}
+\item{radii_steps}{A numeric vector of radii (in meters) for the adaptive drill-down.
+Default is \code{c(50000, 25000, 10000, 5000, 1000)}.}
 
-\item{radii_steps}{Numeric vector of radii.}
-
-\item{output_dir}{Directory for saving files.}
-}
-\value{
-The function is called for its side effects (saving files). It returns \code{NULL} invisibly.
+\item{output_dir}{A character string specifying the directory where intermediate \code{.rds} files will be saved.
+Files are named automatically based on the search term and radius (e.g., \code{results_Tesco_50000m.rds}).}
 }
 \description{
-This function implements an adaptive spatial sampling strategy to overcome the
-Google Places API limit of 60 results per query. It starts with a large hexagonal
-grid covering the \code{start_shape}. In areas where the API returns the maximum
-number of results (indicating data truncation), it recursively generates finer
-grids (smaller radii) to capture all points of interest.
+This function implements an adaptive spatial sampling strategy to exhaustively scrape
+Google Places data. It accepts vectors for types and keywords, automatically iterating
+through all combinations. It uses a hexagonal grid system that refines itself (drills down)
+in areas with high density (where API limits are reached).
 }
 \details{
-The function saves progress incrementally to \code{output_dir} as \code{.rds} files.
-This ensures that in case of an API error or crash, already fetched data is preserved.
-The algorithm stops when either the smallest radius is reached or no grid cells
-are saturated (return < 60 results).
-}
-\examples{
-\dontrun{
-library(sf)
-# Load Hungary boundary
-data("hungary_sf")
-
-# Fetch gas stations with adaptive grid
-fetch_places_adaptive(
-  start_shape = hungary_sf,
-  type = "gas_station",
-  api_key = "YOUR_API_KEY",
-  radii_steps = c(50000, 25000), # Shortened for example
-  output_dir = tempdir()
-)
-}
-Adaptive Google Places API Scraper (Multi-keyword support)
-
+The function displays a text-based progress bar for each radius level to monitor the scraping status.
+It handles "zero results" gracefully and saves data incrementally to prevent loss in case of interruptions.
 }
