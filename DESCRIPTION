@@ -19,3 +19,5 @@ Imports:
     sf
 Depends: 
     R (>= 2.10)
+URL: https://github.com/zkmetty/HunPlacesScraper
+BugReports: https://github.com/zkmetty/HunPlacesScraper/issues
